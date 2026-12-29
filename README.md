@@ -1,6 +1,7 @@
 # school｜輔導課百寶箱
 
 - [首頁入口：輔導課百寶箱](https://dootwu.github.io/school/)
+- [四道人生Podcast-沒說出口的那些話](https://dootwu.github.io/school/life-podcast/)
 - [學習歷程檔案說明會](https://dootwu.github.io/school/activity-sheet/)
 
 ## 新增網頁方式

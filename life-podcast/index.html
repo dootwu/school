@@ -1,0 +1,1085 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>四道人生Podcast-沒說出口的那些話｜新化高中輔導室</title>
+  <meta name="description" content="生命教育互動式學習單：四道人生Podcast－沒說出口的那些話，支援線上填寫、儲存圖片與下載 PDF。" />
+  <meta name="theme-color" content="#f3ede2" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23f3ede2'/%3E%3Cpath d='M16 26V7M16 20c-4.5-1.2-7.5-4.2-8-8.5 4.2.6 7.2 3.6 8 8.5ZM16 15.5c4.5-1.2 7.5-4.2 8-8.5-4.2.6-7.2 3.6-8 8.5Z' fill='none' stroke='%234e6854' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+
+  <!-- 引入繁體中文字型 (霞鶩文楷 TC) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap" rel="stylesheet" />
+
+  <!-- 引入 jsPDF 用於產生與原圖等比例的 PDF 檔 -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <!-- 引入 Base64 乾淨背景圖（避免 Canvas 跨域污染並加速載入） -->
+  <script src="bg-data.js?v=20261229a"></script>
+
+  <style>
+    :root {
+      --bg-page: #f3ede2;
+      --primary: #4e6854;
+      --primary-hover: #3d5443;
+      --accent: #8fa372;
+      --ink-dark: #2a231e;
+      --card-shadow: 0 10px 30px rgba(42, 35, 30, 0.12);
+      --font-main: 'LXGW WenKai TC', 'Kaiti TC', 'STKaiti', 'DFKai-SB', 'BiauKai', serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-page);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans TC", Arial, sans-serif;
+      color: var(--ink-dark);
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding-bottom: 96px;
+    }
+
+    /* 頂部導覽與工具列 */
+    .top-bar {
+      width: 100%;
+      max-width: 640px;
+      padding: 12px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .back-link {
+      text-decoration: none;
+      color: var(--primary);
+      font-size: 13.5px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(255, 253, 249, 0.85);
+      border: 1px solid rgba(78, 104, 84, 0.22);
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .back-link:hover {
+      background: #fffdf9;
+      border-color: var(--primary);
+    }
+
+    .brand-badge {
+      background: var(--primary);
+      color: #fffdf9;
+      font-size: 11.5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+    }
+
+    .toolbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .tool-btn {
+      background: rgba(255, 253, 249, 0.88);
+      border: 1px solid rgba(78, 104, 84, 0.22);
+      color: var(--primary);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.15s ease;
+    }
+
+    .tool-btn:hover {
+      background: #fffdf9;
+      border-color: var(--primary);
+    }
+
+    /* 學習單畫布主容器：鎖定與原圖完全相同的長寬比例 (731 : 1024) */
+    .worksheet-wrapper {
+      width: calc(100% - 20px);
+      max-width: 620px;
+      aspect-ratio: 731 / 1024;
+      position: relative;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: var(--card-shadow);
+      background: #faf2e7;
+      container-type: inline-size;
+      user-select: none;
+    }
+
+    /* 底層 Canvas 背景 */
+    #bg-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      pointer-events: none;
+    }
+
+    /* 疊加在 Canvas 上的透明互動單行輸入欄位 */
+    .field-input {
+      position: absolute;
+      background: transparent;
+      border: none;
+      border-radius: 6px;
+      font-family: var(--font-main);
+      font-weight: 400;
+      color: #231c18;
+      padding: 0 0.5cqw;
+      margin: 0;
+      outline: none;
+      transition: background-color 0.15s;
+      line-height: 1.25;
+    }
+
+    .field-input::placeholder {
+      color: rgba(42, 35, 30, 0.42);
+      font-weight: 400;
+      transition: opacity 0.15s;
+    }
+
+    .field-input:focus {
+      background: rgba(255, 255, 255, 0.52);
+      box-shadow: 0 0 0 1.5px rgba(78, 104, 84, 0.28);
+      z-index: 10;
+    }
+
+    .field-input:focus::placeholder {
+      opacity: 0.22;
+    }
+
+    /* ========================================================================
+       各欄位精準百分比定位 (對應 731 x 1024 原生座標)
+       ======================================================================== */
+
+    /* 1. 班級 (x=226, y=141, w=72, h=30) */
+    #field-class {
+      left: 30.92%;
+      top: 13.77%;
+      width: 9.85%;
+      height: 2.93%;
+      font-size: 2.75cqw;
+      text-align: left;
+    }
+
+    /* 2. 座號 (x=360, y=141, w=72, h=30) */
+    #field-seat {
+      left: 49.25%;
+      top: 13.77%;
+      width: 9.85%;
+      height: 2.93%;
+      font-size: 2.75cqw;
+      text-align: left;
+    }
+
+    /* 3. 姓名 (x=495, y=141, w=132, h=30) */
+    #field-name {
+      left: 67.72%;
+      top: 13.77%;
+      width: 18.06%;
+      height: 2.93%;
+      font-size: 2.75cqw;
+      text-align: left;
+    }
+
+    /* 4. 我想對 <對象> 說： (底線 x=165..323, y=245) */
+    #field-target {
+      left: 22.71%;
+      top: 20.90%;
+      width: 21.34%;
+      height: 2.93%;
+      font-size: 3.05cqw;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    /* 5. 主要內容區：<請在此輸入內容> (x=64, y=268, w=603, h=374) */
+    #box-message {
+      left: 8.76%;
+      top: 26.17%;
+      width: 82.49%;
+      height: 36.52%;
+    }
+
+    /* 6. 我想送 <歌手> － (底線 x=338..472, y=855) */
+    #field-singer {
+      left: 46.24%;
+      top: 80.57%;
+      width: 18.33%;
+      height: 2.83%;
+      font-size: 2.75cqw;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    /* 7. <歌名> 給你。 (底線 x=455..634, y=885) */
+    #field-song {
+      left: 62.24%;
+      top: 83.50%;
+      width: 24.49%;
+      height: 2.83%;
+      font-size: 2.75cqw;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    /* 8. 下方歌曲心得區：<請在此輸入內容> (x=72, y=898, w=587, h=110) */
+    #box-song-note {
+      left: 9.85%;
+      top: 87.70%;
+      width: 80.30%;
+      height: 10.74%;
+    }
+
+    /* 多行格子的包裝容器（支援垂直置中與多行自動換行） */
+    .box-container {
+      position: absolute;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 1.4cqw 2.0cqw;
+      border-radius: 1.8cqw;
+      border: 1.5px solid transparent;
+      transition: background-color 0.15s, border-color 0.15s;
+      cursor: text;
+    }
+
+    .box-container:focus-within {
+      background: rgba(255, 255, 255, 0.36);
+      border-color: rgba(78, 104, 84, 0.28);
+      z-index: 10;
+    }
+
+    .box-textarea {
+      width: 100%;
+      max-height: 100%;
+      background: transparent;
+      border: none;
+      outline: none;
+      resize: none;
+      padding: 0;
+      margin: 0;
+      font-family: var(--font-main);
+      font-weight: 400;
+      color: #231c18;
+      font-size: 3.15cqw;
+      line-height: 1.55;
+      text-align: center;
+      overflow-y: auto;
+    }
+
+    .box-container.align-left {
+      justify-content: flex-start;
+    }
+
+    .box-container.align-left .box-textarea {
+      text-align: left;
+      height: 100%;
+    }
+
+    .box-textarea::placeholder {
+      color: rgba(42, 35, 30, 0.42);
+      font-weight: 400;
+    }
+
+    .box-textarea:focus::placeholder {
+      opacity: 0.22;
+    }
+
+    /* 底部固定送出操作列 */
+    .bottom-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(251, 248, 243, 0.94);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-top: 1px solid rgba(78, 104, 84, 0.16);
+      padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+      display: flex;
+      justify-content: center;
+      z-index: 50;
+    }
+
+    .bottom-inner {
+      width: 100%;
+      max-width: 620px;
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn-primary {
+      flex: 1;
+      background: var(--primary);
+      color: #fffdf9;
+      border: none;
+      border-radius: 12px;
+      padding: 14px 20px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 4px 14px rgba(78, 104, 84, 0.28);
+      transition: transform 0.1s, background-color 0.15s;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    /* 匯出預覽與下載 Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(28, 22, 18, 0.72);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: #fbf8f3;
+      width: 100%;
+      max-width: 480px;
+      max-height: 92dvh;
+      border-radius: 18px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+      animation: modalIn 0.2s ease-out;
+    }
+
+    @keyframes modalIn {
+      from { opacity: 0; transform: translateY(14px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .modal-header {
+      padding: 12px 18px;
+      border-bottom: 1px solid rgba(78, 104, 84, 0.14);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    .modal-title {
+      font-weight: 700;
+      font-size: 17px;
+      color: var(--primary);
+    }
+
+    .modal-close {
+      background: rgba(78, 104, 84, 0.1);
+      border: none;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      font-size: 18px;
+      color: var(--primary);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-body {
+      padding: 12px 16px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .save-tip {
+      width: 100%;
+      background: #eef4ec;
+      border: 1px solid #c6d8c0;
+      color: #2f4b29;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      text-align: center;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    .preview-img-wrap {
+      width: 100%;
+      max-width: 360px;
+      flex-shrink: 0;
+      border-radius: 8px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      background: #faf2e7;
+    }
+
+    #preview-img {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 8px;
+    }
+
+    .modal-footer {
+      padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+      border-top: 1px solid rgba(78, 104, 84, 0.14);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      background: #fffdf9;
+      flex-shrink: 0;
+    }
+
+    .btn-download {
+      padding: 13px 14px;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-decoration: none;
+    }
+
+    .btn-img {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-pdf {
+      background: var(--primary);
+      color: #fff;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 頂部工具列 -->
+  <header class="top-bar">
+    <div class="brand">
+      <a href="../" class="back-link" aria-label="返回輔導課百寶箱">← 百寶箱</a>
+      <span class="brand-badge">生命教育</span>
+    </div>
+    <div class="toolbar-actions">
+      <button type="button" class="tool-btn" id="btn-align" title="切換內容框文字置中或靠左">
+        <span>📝 對齊：</span><span id="align-label">置中</span>
+      </button>
+      <button type="button" class="tool-btn" id="btn-fontsize" title="切換文字大小">
+        <span>🔠 字級：</span><span id="fontsize-label">適中</span>
+      </button>
+      <button type="button" class="tool-btn" id="btn-clear" title="清空所有輸入內容">
+        <span>🗑️ 重填</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- 與原圖完全同比例 (731 : 1024) 的互動式學習單容器 -->
+  <main class="worksheet-wrapper" id="worksheet">
+    <!-- 背景 Canvas（2 倍高解析度渲染） -->
+    <canvas id="bg-canvas" width="1462" height="2048"></canvas>
+
+    <!-- 1. 班級 -->
+    <input
+      type="text"
+      id="field-class"
+      class="field-input"
+      placeholder="班級"
+      aria-label="班級"
+      autocomplete="off"
+    />
+
+    <!-- 2. 座號 -->
+    <input
+      type="text"
+      id="field-seat"
+      class="field-input"
+      placeholder="座號"
+      aria-label="座號"
+      autocomplete="off"
+    />
+
+    <!-- 3. 姓名 -->
+    <input
+      type="text"
+      id="field-name"
+      class="field-input"
+      placeholder="姓名"
+      aria-label="姓名"
+      autocomplete="off"
+    />
+
+    <!-- 4. 我想對 <對象> 說： -->
+    <input
+      type="text"
+      id="field-target"
+      class="field-input"
+      placeholder="<對象>"
+      aria-label="想說話的對象"
+      autocomplete="off"
+    />
+
+    <!-- 5. 主要內容區：<請在此輸入內容> -->
+    <div class="box-container" id="box-message" onclick="this.querySelector('textarea').focus()">
+      <textarea
+        id="field-message"
+        class="box-textarea"
+        rows="1"
+        placeholder="<請在此輸入內容>"
+        aria-label="想對他說的話"
+      ></textarea>
+    </div>
+
+    <!-- 6. 我想送 <歌手> － -->
+    <input
+      type="text"
+      id="field-singer"
+      class="field-input"
+      placeholder="<歌手>"
+      aria-label="歌手名稱"
+      autocomplete="off"
+    />
+
+    <!-- 7. <歌名> 給你。 -->
+    <input
+      type="text"
+      id="field-song"
+      class="field-input"
+      placeholder="<歌名>"
+      aria-label="歌曲名稱"
+      autocomplete="off"
+    />
+
+    <!-- 8. 下方歌曲留言區：<請在此輸入內容> -->
+    <div class="box-container" id="box-song-note" onclick="this.querySelector('textarea').focus()">
+      <textarea
+        id="field-song-note"
+        class="box-textarea"
+        rows="1"
+        placeholder="<請在此輸入內容>"
+        aria-label="想送這首歌的原因或內容"
+      ></textarea>
+    </div>
+  </main>
+
+  <!-- 底部固定操作列 -->
+  <div class="bottom-bar">
+    <div class="bottom-inner">
+      <button type="button" class="btn-primary" id="btn-export">
+        <span>✨ 產生學習單</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- 輸出預覽與下載 Modal -->
+  <div class="modal-backdrop" id="export-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title-text">
+    <div class="modal-card">
+      <div class="modal-header">
+        <span class="modal-title" id="modal-title-text">🎉 學習單已產生！</span>
+        <button type="button" class="modal-close" id="modal-close" aria-label="關閉">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="save-tip">
+          📱 手機長按下方圖片直接儲存至相簿。
+        </div>
+        <div class="preview-img-wrap">
+          <img id="preview-img" alt="學習單預覽圖" />
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-download btn-img" id="btn-share-img">
+          📤 分享
+        </button>
+        <button type="button" class="btn-download btn-pdf" id="btn-download-pdf">
+          📄 下載 PDF 檔
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 2 倍高解析度畫布（對應原圖 731 x 1024）
+    const CANVAS_W = 1462;
+    const CANVAS_H = 2048;
+
+    const bgCanvas = document.getElementById('bg-canvas');
+    const bgCtx = bgCanvas.getContext('2d');
+
+    // 載入乾淨底圖
+    const bgImage = new Image();
+    bgImage.onload = () => {
+      bgCtx.drawImage(bgImage, 0, 0, CANVAS_W, CANVAS_H);
+    };
+    bgImage.src = window.BG_CLEAN_DATA_URL || 'bg-clean.png';
+
+    // 欄位 DOM 參照
+    const fields = {
+      className: document.getElementById('field-class'),
+      seat: document.getElementById('field-seat'),
+      studentName: document.getElementById('field-name'),
+      target: document.getElementById('field-target'),
+      message: document.getElementById('field-message'),
+      singer: document.getElementById('field-singer'),
+      song: document.getElementById('field-song'),
+      songNote: document.getElementById('field-song-note'),
+    };
+
+    const contentBoxContainers = [
+      document.getElementById('box-message'),
+      document.getElementById('box-song-note'),
+    ];
+
+    const autoResizeTextareas = [
+      fields.message,
+      fields.songNote,
+    ];
+
+    // 對齊與字級狀態
+    let boxAlign = 'center'; // 'center' | 'left'
+    const fontScaleSteps = [
+      { label: '適中', scale: 1.0, cqw: 3.15 },
+      { label: '小', scale: 0.78, cqw: 2.48 },
+    ];
+    let fontScaleIdx = 0;
+
+    function autoResizeTextarea(ta) {
+      if (boxAlign === 'left') {
+        ta.style.height = '100%';
+        return;
+      }
+      ta.style.height = 'auto';
+      const parentH = ta.parentElement.clientHeight - 8;
+      ta.style.height = Math.min(ta.scrollHeight, parentH) + 'px';
+    }
+
+    autoResizeTextareas.forEach((ta) => {
+      ta.addEventListener('input', () => {
+        autoResizeTextarea(ta);
+        saveDraft();
+      });
+    });
+
+    [fields.className, fields.seat, fields.studentName, fields.target, fields.singer, fields.song].forEach((inp) => {
+      inp.addEventListener('input', saveDraft);
+    });
+
+    window.addEventListener('resize', () => {
+      autoResizeTextareas.forEach(autoResizeTextarea);
+    });
+
+    // 自動儲存與載入草稿
+    const STORAGE_KEY = 'shinhua_life_podcast_draft_v1';
+    function saveDraft() {
+      const data = {};
+      for (const [k, el] of Object.entries(fields)) {
+        data[k] = el.value;
+      }
+      data.boxAlign = boxAlign;
+      data.fontScaleIdx = fontScaleIdx;
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      } catch (e) {}
+    }
+
+    function loadDraft() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const data = JSON.parse(raw);
+        for (const [k, el] of Object.entries(fields)) {
+          if (typeof data[k] === 'string') el.value = data[k];
+        }
+        if (data.boxAlign === 'left' || data.boxAlign === 'center') {
+          setBoxAlign(data.boxAlign);
+        }
+        if (typeof data.fontScaleIdx === 'number') {
+          fontScaleIdx = fontScaleSteps[data.fontScaleIdx] ? data.fontScaleIdx : 0;
+          applyFontScale();
+        }
+        setTimeout(() => {
+          autoResizeTextareas.forEach(autoResizeTextarea);
+        }, 50);
+      } catch (e) {}
+    }
+
+    // 對齊切換
+    function setBoxAlign(align) {
+      boxAlign = align;
+      document.getElementById('align-label').textContent = align === 'center' ? '置中' : '靠左';
+      contentBoxContainers.forEach((c) => {
+        c.classList.toggle('align-left', align === 'left');
+      });
+      autoResizeTextareas.forEach(autoResizeTextarea);
+      saveDraft();
+    }
+
+    document.getElementById('btn-align').addEventListener('click', () => {
+      setBoxAlign(boxAlign === 'center' ? 'left' : 'center');
+    });
+
+    // 字級切換
+    function applyFontScale() {
+      const step = fontScaleSteps[fontScaleIdx];
+      document.getElementById('fontsize-label').textContent = step.label;
+      autoResizeTextareas.forEach((ta) => {
+        ta.style.fontSize = `${step.cqw}cqw`;
+        autoResizeTextarea(ta);
+      });
+      saveDraft();
+    }
+
+    document.getElementById('btn-fontsize').addEventListener('click', () => {
+      fontScaleIdx = (fontScaleIdx + 1) % fontScaleSteps.length;
+      applyFontScale();
+    });
+
+    // 清除重填
+    document.getElementById('btn-clear').addEventListener('click', () => {
+      if (!confirm('確定要清空目前填寫的所有內容嗎？')) return;
+      for (const el of Object.values(fields)) {
+        el.value = '';
+      }
+      autoResizeTextareas.forEach(autoResizeTextarea);
+      saveDraft();
+    });
+
+    // =========================================================================
+    // Canvas 高解析度合成引擎 (1462 x 2048)
+    // =========================================================================
+    const NO_LINE_START = new Set('，。、！？：；）》」』】…—,.!?;:)');
+
+    function wrapTextLines(ctx, text, maxWidth) {
+      if (!text || !text.trim()) return [];
+      const paragraphs = text.replace(/\r\n/g, '\n').split('\n');
+      const lines = [];
+
+      for (const para of paragraphs) {
+        if (para === '') {
+          lines.push('');
+          continue;
+        }
+        let currentLine = '';
+        for (const char of para) {
+          const testLine = currentLine + char;
+          if (ctx.measureText(testLine).width > maxWidth && currentLine.length > 0) {
+            // 避免中文標點符號單獨落於行首
+            if (NO_LINE_START.has(char) && currentLine.length > 1) {
+              lines.push(currentLine.slice(0, -1));
+              currentLine = currentLine.slice(-1) + char;
+            } else {
+              lines.push(currentLine);
+              currentLine = char;
+            }
+          } else {
+            currentLine = testLine;
+          }
+        }
+        if (currentLine) lines.push(currentLine);
+      }
+      return lines;
+    }
+
+    function drawBoxText(ctx, text, boxRect, options = {}) {
+      if (!text || !text.trim()) return;
+      const {
+        baseFontSize = 46,
+        fontWeight = 400,
+        color = '#231c18',
+        align = 'center',
+        paddingX = 32,
+        paddingY = 20,
+        lineHeightRatio = 1.52,
+      } = options;
+
+      const innerX = boxRect.x + paddingX;
+      const innerY = boxRect.y + paddingY;
+      const innerW = boxRect.w - paddingX * 2;
+      const innerH = boxRect.h - paddingY * 2;
+
+      let fontSize = baseFontSize;
+      const minFontSize = 22;
+      let lines = [];
+      let lineHeight = fontSize * lineHeightRatio;
+
+      while (fontSize >= minFontSize) {
+        ctx.font = `${fontWeight} ${fontSize}px "LXGW WenKai TC", "Kaiti TC", "STKaiti", "DFKai-SB", serif`;
+        lines = wrapTextLines(ctx, text, innerW);
+        lineHeight = fontSize * lineHeightRatio;
+        if (lines.length * lineHeight <= innerH || fontSize === minFontSize) {
+          break;
+        }
+        fontSize -= 2;
+      }
+
+      ctx.fillStyle = color;
+      ctx.textBaseline = 'middle';
+
+      const totalTextH = lines.length * lineHeight;
+      let startY;
+      if (align === 'center') {
+        startY = boxRect.y + (boxRect.h - totalTextH) / 2 + lineHeight / 2;
+        ctx.textAlign = 'center';
+      } else {
+        startY = innerY + lineHeight / 2;
+        ctx.textAlign = 'left';
+      }
+
+      const drawX = align === 'center' ? boxRect.x + boxRect.w / 2 : innerX;
+
+      lines.forEach((line, i) => {
+        ctx.fillText(line, drawX, startY + i * lineHeight);
+      });
+    }
+
+    function drawSingleLineField(ctx, text, rect, options = {}) {
+      if (!text || !text.trim()) return;
+      const {
+        baseFontSize = 40,
+        fontWeight = 400,
+        color = '#231c18',
+        align = 'left',
+      } = options;
+
+      const cleanText = text.trim();
+      let fontSize = baseFontSize;
+      const minFontSize = 20;
+
+      while (fontSize >= minFontSize) {
+        ctx.font = `${fontWeight} ${fontSize}px "LXGW WenKai TC", "Kaiti TC", "STKaiti", "DFKai-SB", serif`;
+        if (ctx.measureText(cleanText).width <= rect.w || fontSize === minFontSize) {
+          break;
+        }
+        fontSize -= 2;
+      }
+
+      ctx.fillStyle = color;
+      ctx.textBaseline = 'middle';
+      ctx.textAlign = align;
+
+      const drawX = align === 'center' ? rect.x + rect.w / 2 : rect.x;
+      const drawY = rect.y + rect.h / 2;
+      ctx.fillText(cleanText, drawX, drawY);
+    }
+
+    async function renderExportCanvas() {
+      if (document.fonts && document.fonts.ready) {
+        try {
+          await Promise.race([
+            document.fonts.ready,
+            new Promise((resolve) => setTimeout(resolve, 1200)),
+          ]);
+        } catch (e) {}
+      }
+
+      if (!bgImage.complete || bgImage.naturalWidth === 0) {
+        await new Promise((resolve) => {
+          bgImage.onload = resolve;
+          bgImage.onerror = resolve;
+        });
+      }
+
+      const outCanvas = document.createElement('canvas');
+      outCanvas.width = CANVAS_W;
+      outCanvas.height = CANVAS_H;
+      const ctx = outCanvas.getContext('2d');
+
+      // 1. 鋪底色並繪製高清底圖
+      ctx.fillStyle = '#faf2e7';
+      ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
+      if (bgImage.naturalWidth > 0) {
+        ctx.drawImage(bgImage, 0, 0, CANVAS_W, CANVAS_H);
+      }
+
+      const scaleMul = fontScaleSteps[fontScaleIdx].scale;
+
+      // 2. 繪製基本資料（班級、座號、姓名）
+      drawSingleLineField(ctx, fields.className.value, { x: 452, y: 282, w: 144, h: 60 }, { baseFontSize: 40, fontWeight: 400, align: 'left' });
+      drawSingleLineField(ctx, fields.seat.value, { x: 720, y: 282, w: 144, h: 60 }, { baseFontSize: 40, fontWeight: 400, align: 'left' });
+      drawSingleLineField(ctx, fields.studentName.value, { x: 990, y: 282, w: 264, h: 60 }, { baseFontSize: 40, fontWeight: 400, align: 'left' });
+
+      // 3. 我想對 <對象> 說：
+      drawSingleLineField(ctx, fields.target.value, { x: 332, y: 428, w: 312, h: 60 }, { baseFontSize: 44, fontWeight: 700, align: 'center' });
+
+      // 4. 主要內容區（想說的話）
+      const baseBoxFontSize = Math.round(46 * scaleMul);
+      drawBoxText(
+        ctx,
+        fields.message.value,
+        { x: 128, y: 536, w: 1206, h: 748 },
+        { baseFontSize: baseBoxFontSize, fontWeight: 400, color: '#231c18', align: boxAlign, paddingX: 28, paddingY: 20 }
+      );
+
+      // 5. 我想送 <歌手> － <歌名> 給你。
+      drawSingleLineField(ctx, fields.singer.value, { x: 676, y: 1650, w: 268, h: 58 }, { baseFontSize: 40, fontWeight: 700, align: 'center' });
+      drawSingleLineField(ctx, fields.song.value, { x: 910, y: 1710, w: 358, h: 58 }, { baseFontSize: 40, fontWeight: 700, align: 'center' });
+
+      // 6. 下方歌曲留言區
+      drawBoxText(
+        ctx,
+        fields.songNote.value,
+        { x: 144, y: 1796, w: 1174, h: 220 },
+        { baseFontSize: baseBoxFontSize, fontWeight: 400, color: '#231c18', align: boxAlign, paddingX: 24, paddingY: 14 }
+      );
+
+      return outCanvas;
+    }
+
+    // =========================================================================
+    // 產生學習單預覽、純圖片分享、下載同比例 PDF
+    // =========================================================================
+    const exportModal = document.getElementById('export-modal');
+    const previewImg = document.getElementById('preview-img');
+    let latestCanvas = null;
+    let latestJpegDataUrl = '';
+
+    function getExportFileName(ext) {
+      const name = fields.studentName.value.trim() || '同學';
+      return `四道人生Podcast_${name}.${ext}`;
+    }
+
+    document.getElementById('btn-export').addEventListener('click', async () => {
+      latestCanvas = await renderExportCanvas();
+      latestJpegDataUrl = latestCanvas.toDataURL('image/jpeg', 0.95);
+      previewImg.src = latestJpegDataUrl;
+      exportModal.classList.add('open');
+    });
+
+    document.getElementById('modal-close').addEventListener('click', () => {
+      exportModal.classList.remove('open');
+    });
+
+    exportModal.addEventListener('click', (e) => {
+      if (e.target === exportModal) {
+        exportModal.classList.remove('open');
+      }
+    });
+
+    // 📤 分享：單純分享圖片檔案（手機原生分享 / 桌機自動下載 JPG）
+    document.getElementById('btn-share-img').addEventListener('click', () => {
+      if (!latestCanvas) return;
+      latestCanvas.toBlob(async (blob) => {
+        if (!blob) return;
+        const fileName = getExportFileName('jpg');
+        const file = new File([blob], fileName, { type: 'image/jpeg' });
+
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          try {
+            await navigator.share({ files: [file] });
+            return;
+          } catch (err) {
+            if (err && err.name === 'AbortError') return;
+          }
+        }
+
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.download = fileName;
+        link.href = url;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(() => URL.revokeObjectURL(url), 3000);
+      }, 'image/jpeg', 0.95);
+    });
+
+    // 📄 下載 PDF 檔（與原圖 731 : 1024 完全等比例）
+    document.getElementById('btn-download-pdf').addEventListener('click', async () => {
+      if (!latestCanvas || !latestJpegDataUrl) return;
+      const jspdfNs = window.jspdf;
+      if (!jspdfNs || !jspdfNs.jsPDF) {
+        alert('PDF 套件載入中，請稍後再試。');
+        return;
+      }
+
+      const pdfW = 425.1;
+      const pdfH = 595.5;
+      const pdf = new jspdfNs.jsPDF({
+        orientation: 'portrait',
+        unit: 'pt',
+        format: [pdfW, pdfH],
+      });
+
+      pdf.addImage(latestJpegDataUrl, 'JPEG', 0, 0, pdfW, pdfH);
+      const fileName = getExportFileName('pdf');
+      const pdfBlob = pdf.output('blob');
+
+      const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+      if (isMobile && navigator.canShare) {
+        const pdfFile = new File([pdfBlob], fileName, { type: 'application/pdf' });
+        if (navigator.canShare({ files: [pdfFile] })) {
+          try {
+            await navigator.share({ files: [pdfFile] });
+            return;
+          } catch (err) {
+            if (err && err.name === 'AbortError') return;
+          }
+        }
+      }
+
+      const blobUrl = URL.createObjectURL(pdfBlob);
+      const link = document.createElement('a');
+      link.href = blobUrl;
+      link.download = fileName;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      setTimeout(() => URL.revokeObjectURL(blobUrl), 5000);
+    });
+
+    // 初始化載入草稿
+    loadDraft();
+  </script>
+</body>
+</html>
