@@ -205,6 +205,18 @@
           .join('');
       }
 
+      function formatCardTitle(title) {
+        return String(title ?? '')
+          .split('\n')
+          .map((line) => {
+            if (line.startsWith('\t')) {
+              return `<span class="card-title-indent">${escapeHtml(line.slice(1))}</span>`;
+            }
+            return `<span class="card-title-line">${escapeHtml(line)}</span>`;
+          })
+          .join('');
+      }
+
       function buildCardHtml(item) {
         const cat = categoryMap.get(item.category) || { id: 'default', label: '資源', tone: 'sage' };
         const toneClass = `tone-${cat.tone || 'sage'}`;
@@ -217,7 +229,7 @@
               ${getCategoryIcon(cat.id)}
             </span>
             <div class="card-body">
-              <h3 class="card-title">${escapeHtml(item.title)}</h3>
+              <h3 class="card-title">${formatCardTitle(item.title)}</h3>
               ${item.description ? `<p class="card-desc">${escapeHtml(item.description)}</p>` : ''}
               ${item.note ? `<p class="card-note">${escapeHtml(item.note)}</p>` : ''}
             </div>

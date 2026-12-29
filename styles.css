@@ -451,9 +451,18 @@ body::before {
   font-family: var(--font-serif);
   font-size: 17px;
   font-weight: 700;
-  line-height: 1.4;
+  line-height: 1.45;
   letter-spacing: 0.04em;
   color: var(--ink-primary);
+}
+
+.card-title-line {
+  display: block;
+}
+
+.card-title-indent {
+  display: block;
+  padding-left: 1.2em;
 }
 
 .card-desc {

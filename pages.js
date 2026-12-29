@@ -29,7 +29,7 @@ window.PORTAL_CONFIG = {
   // 網頁清單
   pages: [
     {
-      title: '四道人生Podcast-沒說出口的那些話',
+      title: '四道人生Podcast-\n\t沒說出口的那些話',
       category: 'life',
       url: './life-podcast/',
       hidden: false,
