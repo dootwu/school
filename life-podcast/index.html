@@ -16,7 +16,7 @@
   <!-- 引入 jsPDF 用於產生與原圖等比例的 PDF 檔 -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <!-- 引入 Base64 乾淨背景圖（避免 Canvas 跨域污染並加速載入） -->
-  <script src="bg-data.js?v=20261229a"></script>
+  <script src="bg-data.js?v=20261229b"></script>
 
   <style>
     :root {
@@ -192,21 +192,21 @@
        各欄位精準百分比定位 (對應 731 x 1024 原生座標)
        ======================================================================== */
 
-    /* 1. 班級 (x=226, y=141, w=72, h=30) */
+    /* 1. 班級 (x=224, y=141, w=77, h=30) */
     #field-class {
-      left: 30.92%;
+      left: 30.65%;
       top: 13.55%;
-      width: 10.10%;
+      width: 10.50%;
       height: 3.30%;
       font-size: 3.10cqw;
       text-align: left;
     }
 
-    /* 2. 座號 (x=360, y=141, w=72, h=30) */
+    /* 2. 座號 (x=358, y=141, w=77, h=30) */
     #field-seat {
-      left: 49.25%;
+      left: 48.98%;
       top: 13.55%;
-      width: 10.10%;
+      width: 10.50%;
       height: 3.30%;
       font-size: 3.10cqw;
       text-align: left;
@@ -271,12 +271,12 @@
       height: 10.74%;
     }
 
-    /* 多行格子的包裝容器（支援垂直置中與多行自動換行） */
+    /* 多行格子的包裝容器（靠左上對齊與多行自動換行） */
     .box-container {
       position: absolute;
       display: flex;
       flex-direction: column;
-      justify-content: center;
+      justify-content: flex-start;
       padding: 1.4cqw 2.0cqw;
       border-radius: 1.8cqw;
       border: 1.5px solid transparent;
@@ -292,6 +292,7 @@
 
     .box-textarea {
       width: 100%;
+      height: 100%;
       max-height: 100%;
       background: transparent;
       border: none;
@@ -304,7 +305,7 @@
       color: #231c18;
       font-size: 3.60cqw;
       line-height: 1.48;
-      text-align: center;
+      text-align: left;
       overflow-y: auto;
     }
 
@@ -549,7 +550,7 @@
       type="text"
       id="field-class"
       class="field-input"
-      placeholder="班級"
+      placeholder="<班級>"
       aria-label="班級"
       autocomplete="off"
     />
@@ -559,7 +560,7 @@
       type="text"
       id="field-seat"
       class="field-input"
-      placeholder="座號"
+      placeholder="<座號>"
       aria-label="座號"
       autocomplete="off"
     />
@@ -569,7 +570,7 @@
       type="text"
       id="field-name"
       class="field-input"
-      placeholder="姓名"
+      placeholder="<姓名>"
       aria-label="姓名"
       autocomplete="off"
     />
@@ -584,14 +585,14 @@
       autocomplete="off"
     />
 
-    <!-- 5. 主要內容區：<請在此輸入內容> -->
+    <!-- 5. 主要內容區：<請輸入你想對他說的話> -->
     <div class="box-container" id="box-message" onclick="this.querySelector('textarea').focus()">
       <textarea
         id="field-message"
         class="box-textarea"
         rows="1"
-        placeholder="<請在此輸入內容>"
-        aria-label="想對他說的話"
+        placeholder="<請輸入你想對他說的話>"
+        aria-label="請輸入你想對他說的話"
       ></textarea>
     </div>
 
@@ -615,14 +616,14 @@
       autocomplete="off"
     />
 
-    <!-- 8. 下方歌曲留言區：<請在此輸入內容> -->
+    <!-- 8. 下方歌曲留言區：<請輸入選擇這首歌的原因> -->
     <div class="box-container" id="box-song-note" onclick="this.querySelector('textarea').focus()">
       <textarea
         id="field-song-note"
         class="box-textarea"
         rows="1"
-        placeholder="<請在此輸入內容>"
-        aria-label="想送這首歌的原因或內容"
+        placeholder="<請輸入選擇這首歌的原因>"
+        aria-label="請輸入選擇這首歌的原因"
       ></textarea>
     </div>
   </main>
@@ -699,8 +700,8 @@
       fields.songNote,
     ];
 
-    // 字級狀態（中／大／小）
-    let boxAlign = 'center';
+    // 字級狀態（中／大／小）與靠左上對齊
+    let boxAlign = 'left';
     const fontScaleSteps = [
       { label: '中', scale: 1.0, cqw: 3.60 },
       { label: '大', scale: 1.16, cqw: 4.18 },
