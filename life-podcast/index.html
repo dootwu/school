@@ -173,7 +173,8 @@
     }
 
     .field-input::placeholder {
-      color: rgba(42, 35, 30, 0.42);
+      font-family: var(--font-main);
+      color: rgba(42, 35, 30, 0.44);
       font-weight: 400;
       transition: opacity 0.15s;
     }
@@ -189,51 +190,54 @@
     }
 
     /* ========================================================================
-       各欄位精準百分比定位 (對應 731 x 1024 原生座標)
+       各欄位精準百分比定位 (對應 731 x 1024 原生座標，字級與底圖印刷字一致)
        ======================================================================== */
 
     /* 1. 班級 (x=224, y=141, w=77, h=30) */
     #field-class {
       left: 30.65%;
-      top: 13.55%;
+      top: 13.70%;
       width: 10.50%;
-      height: 3.30%;
-      font-size: 3.10cqw;
+      height: 3.10%;
+      font-size: 2.70cqw;
+      font-weight: 400;
       text-align: left;
     }
 
     /* 2. 座號 (x=358, y=141, w=77, h=30) */
     #field-seat {
       left: 48.98%;
-      top: 13.55%;
+      top: 13.70%;
       width: 10.50%;
-      height: 3.30%;
-      font-size: 3.10cqw;
+      height: 3.10%;
+      font-size: 2.70cqw;
+      font-weight: 400;
       text-align: left;
     }
 
     /* 3. 姓名 (x=495, y=141, w=132, h=30) */
     #field-name {
       left: 67.72%;
-      top: 13.55%;
-      width: 18.40%;
-      height: 3.30%;
-      font-size: 3.10cqw;
+      top: 13.70%;
+      width: 18.00%;
+      height: 3.10%;
+      font-size: 2.70cqw;
+      font-weight: 400;
       text-align: left;
     }
 
     /* 4. 我想對 <對象> 說： (底線 x=165..323, y=245) */
     #field-target {
       left: 22.71%;
-      top: 20.55%;
+      top: 20.85%;
       width: 21.34%;
-      height: 3.40%;
-      font-size: 3.55cqw;
-      font-weight: 700;
+      height: 3.10%;
+      font-size: 2.85cqw;
+      font-weight: 400;
       text-align: center;
     }
 
-    /* 5. 主要內容區：<請在此輸入內容> (x=64, y=268, w=603, h=374) */
+    /* 5. 主要內容區：<請輸入你想對他說的話> (x=64, y=268, w=603, h=374) */
     #box-message {
       left: 8.76%;
       top: 26.17%;
@@ -244,26 +248,26 @@
     /* 6. 我想送 <歌手> － (底線 x=338..472, y=855) */
     #field-singer {
       left: 46.24%;
-      top: 80.25%;
+      top: 80.50%;
       width: 18.33%;
-      height: 3.25%;
-      font-size: 3.20cqw;
-      font-weight: 700;
+      height: 3.00%;
+      font-size: 2.75cqw;
+      font-weight: 400;
       text-align: center;
     }
 
     /* 7. <歌名> 給你。 (底線 x=455..634, y=885) */
     #field-song {
       left: 62.24%;
-      top: 83.20%;
+      top: 83.45%;
       width: 24.49%;
-      height: 3.25%;
-      font-size: 3.20cqw;
-      font-weight: 700;
+      height: 3.00%;
+      font-size: 2.75cqw;
+      font-weight: 400;
       text-align: center;
     }
 
-    /* 8. 下方歌曲心得區：<請在此輸入內容> (x=72, y=898, w=587, h=110) */
+    /* 8. 下方歌曲心得區：<請輸入選擇這首歌的原因> (x=72, y=898, w=587, h=110) */
     #box-song-note {
       left: 9.85%;
       top: 87.70%;
@@ -301,10 +305,10 @@
       padding: 0;
       margin: 0;
       font-family: var(--font-main);
-      font-weight: 700;
+      font-weight: 400;
       color: #231c18;
-      font-size: 3.60cqw;
-      line-height: 1.48;
+      font-size: 2.85cqw;
+      line-height: 1.55;
       text-align: left;
       overflow-y: auto;
     }
@@ -319,8 +323,9 @@
     }
 
     .box-textarea::placeholder {
-      color: rgba(42, 35, 30, 0.42);
-      font-weight: 700;
+      font-family: var(--font-main);
+      color: rgba(42, 35, 30, 0.44);
+      font-weight: 400;
     }
 
     .box-textarea:focus::placeholder {
@@ -703,9 +708,9 @@
     // 字級狀態（中／大／小）與靠左上對齊
     let boxAlign = 'left';
     const fontScaleSteps = [
-      { label: '中', scale: 1.0, cqw: 3.60 },
-      { label: '大', scale: 1.16, cqw: 4.18 },
-      { label: '小', scale: 0.78, cqw: 2.80 },
+      { label: '中', scale: 1.0, cqw: 2.85 },
+      { label: '大', scale: 1.18, cqw: 3.35 },
+      { label: '小', scale: 0.82, cqw: 2.35 },
     ];
     let fontScaleIdx = 0;
 
@@ -942,32 +947,32 @@
       const scaleMul = fontScaleSteps[fontScaleIdx].scale;
 
       // 2. 繪製基本資料（班級、座號、姓名）
-      drawSingleLineField(ctx, fields.className.value, { x: 452, y: 278, w: 148, h: 66 }, { baseFontSize: 46, fontWeight: 400, align: 'left' });
-      drawSingleLineField(ctx, fields.seat.value, { x: 720, y: 278, w: 148, h: 66 }, { baseFontSize: 46, fontWeight: 400, align: 'left' });
-      drawSingleLineField(ctx, fields.studentName.value, { x: 990, y: 278, w: 268, h: 66 }, { baseFontSize: 46, fontWeight: 400, align: 'left' });
+      drawSingleLineField(ctx, fields.className.value, { x: 448, y: 280, w: 152, h: 64 }, { baseFontSize: 40, fontWeight: 400, align: 'left' });
+      drawSingleLineField(ctx, fields.seat.value, { x: 716, y: 280, w: 152, h: 64 }, { baseFontSize: 40, fontWeight: 400, align: 'left' });
+      drawSingleLineField(ctx, fields.studentName.value, { x: 990, y: 280, w: 262, h: 64 }, { baseFontSize: 40, fontWeight: 400, align: 'left' });
 
       // 3. 我想對 <對象> 說：
-      drawSingleLineField(ctx, fields.target.value, { x: 332, y: 422, w: 312, h: 68 }, { baseFontSize: 52, fontWeight: 700, align: 'center' });
+      drawSingleLineField(ctx, fields.target.value, { x: 332, y: 428, w: 312, h: 62 }, { baseFontSize: 42, fontWeight: 400, align: 'center' });
 
       // 4. 主要內容區（想說的話）
-      const baseBoxFontSize = Math.round(54 * scaleMul);
+      const baseBoxFontSize = Math.round(42 * scaleMul);
       drawBoxText(
         ctx,
         fields.message.value,
         { x: 128, y: 536, w: 1206, h: 748 },
-        { baseFontSize: baseBoxFontSize, fontWeight: 700, color: '#231c18', align: boxAlign, paddingX: 28, paddingY: 20, lineHeightRatio: 1.46 }
+        { baseFontSize: baseBoxFontSize, fontWeight: 400, color: '#231c18', align: boxAlign, paddingX: 28, paddingY: 20, lineHeightRatio: 1.54 }
       );
 
       // 5. 我想送 <歌手> － <歌名> 給你。
-      drawSingleLineField(ctx, fields.singer.value, { x: 676, y: 1644, w: 268, h: 64 }, { baseFontSize: 47, fontWeight: 700, align: 'center' });
-      drawSingleLineField(ctx, fields.song.value, { x: 910, y: 1704, w: 358, h: 64 }, { baseFontSize: 47, fontWeight: 700, align: 'center' });
+      drawSingleLineField(ctx, fields.singer.value, { x: 676, y: 1650, w: 268, h: 60 }, { baseFontSize: 40, fontWeight: 400, align: 'center' });
+      drawSingleLineField(ctx, fields.song.value, { x: 910, y: 1710, w: 358, h: 60 }, { baseFontSize: 40, fontWeight: 400, align: 'center' });
 
       // 6. 下方歌曲留言區
       drawBoxText(
         ctx,
         fields.songNote.value,
         { x: 144, y: 1796, w: 1174, h: 220 },
-        { baseFontSize: baseBoxFontSize, fontWeight: 700, color: '#231c18', align: boxAlign, paddingX: 24, paddingY: 14, lineHeightRatio: 1.46 }
+        { baseFontSize: baseBoxFontSize, fontWeight: 400, color: '#231c18', align: boxAlign, paddingX: 24, paddingY: 14, lineHeightRatio: 1.54 }
       );
 
       return outCanvas;
