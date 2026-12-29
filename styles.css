@@ -1,0 +1,672 @@
+/* ==========================================================================
+   輔導課百寶箱｜文青期刊暖紙風格（Mobile-First · 質感升級版）
+   ========================================================================== */
+
+:root {
+  /* 色票：暖燕麥紙 × 深咖啡墨 × 森林鼠尾草 × 暖陶土 × 霧藍灰 */
+  --bg-paper: #f3ede2;
+  --bg-card: #fbf8f3;
+  --bg-card-hover: #fffdf9;
+  --bg-subtle: #ebe3d5;
+
+  --ink-primary: #2a231e;
+  --ink-secondary: #5c5249;
+  --ink-muted: #8a7e72;
+
+  --border-hairline: #ddd2c3;
+  --border-strong: #c8baa7;
+
+  /* 分類主題色票 */
+  --tone-all: #2a231e;
+  --tone-all-soft: rgba(42, 35, 30, 0.08);
+
+  --tone-sage: #4e6854;
+  --tone-sage-soft: rgba(78, 104, 84, 0.11);
+  --tone-sage-border: rgba(78, 104, 84, 0.22);
+
+  --tone-terracotta: #b85d43;
+  --tone-terracotta-soft: rgba(184, 93, 67, 0.11);
+  --tone-terracotta-border: rgba(184, 93, 67, 0.22);
+
+  --tone-ochre: #9a7446;
+  --tone-ochre-soft: rgba(154, 116, 70, 0.12);
+  --tone-ochre-border: rgba(154, 116, 70, 0.24);
+
+  --tone-slate: #566b73;
+  --tone-slate-soft: rgba(86, 107, 115, 0.11);
+  --tone-slate-border: rgba(86, 107, 115, 0.22);
+
+  /* 字型 */
+  --font-serif: 'Noto Serif TC', 'LXGW WenKai TC', 'Songti TC', serif;
+  --font-sans: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+
+  /* 圓角與實體紙卡層次陰影 */
+  --radius-lg: 16px;
+  --radius-md: 12px;
+  --radius-pill: 999px;
+  --shadow-paper:
+    inset 0 1px 0 rgba(255, 255, 255, 0.88),
+    0 1px 2px rgba(42, 35, 30, 0.04),
+    0 8px 22px -6px rgba(42, 35, 30, 0.065);
+  --shadow-paper-hover:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 2px 6px rgba(42, 35, 30, 0.05),
+    0 12px 28px -8px rgba(42, 35, 30, 0.1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html {
+  font-size: 16px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background-color: var(--bg-paper);
+  background-image: radial-gradient(circle at 50% 0%, rgba(255, 253, 248, 0.55) 0%, rgba(243, 237, 226, 0) 62%);
+  color: var(--ink-primary);
+  font-family: var(--font-sans);
+  line-height: 1.65;
+  position: relative;
+  overflow-x: hidden;
+}
+
+/* 細緻暖紙紋理層（純 SVG 噪點） */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.34;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.22'/%3E%3C/svg%3E");
+}
+
+/* 頁面主容器（手機優先，桌機維持精緻刊物閱讀寬度） */
+.page-shell {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 540px;
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: 30px 20px calc(36px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+}
+
+/* ==========================================================================
+   頁首：經典書封雙細線刊頭
+   ========================================================================== */
+.site-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 22px;
+  position: relative;
+  border-bottom: 1px solid var(--border-strong);
+}
+
+/* 裝幀雙細線（下方第二道極細淡線） */
+.site-header::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -4px;
+  height: 1px;
+  background: rgba(200, 186, 167, 0.48);
+}
+
+.header-copy {
+  min-width: 0;
+  flex: 1;
+}
+
+.header-eyebrow {
+  margin: 0 0 7px;
+  font-family: var(--font-sans);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.site-title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 29px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 1.24;
+  color: var(--ink-primary);
+}
+
+.site-subtitle {
+  margin: 8px 0 0;
+  font-size: 13.5px;
+  color: var(--ink-secondary);
+  letter-spacing: 0.02em;
+}
+
+.site-subtitle[hidden],
+.header-eyebrow[hidden] {
+  display: none;
+}
+
+/* 右側細線橄欖葉橢圓徽章 */
+.botanical-emblem {
+  flex-shrink: 0;
+  width: 54px;
+  height: 64px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: linear-gradient(180deg, rgba(255, 253, 249, 0.92) 0%, rgba(251, 248, 243, 0.7) 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--tone-sage);
+  box-shadow:
+    inset 0 0 0 3px rgba(243, 237, 226, 0.72),
+    0 3px 10px rgba(42, 35, 30, 0.05);
+}
+
+.botanical-emblem svg {
+  width: 32px;
+  height: 38px;
+}
+
+/* ==========================================================================
+   分類分頁導覽列（Sticky Tabs · 主題專屬強調色）
+   ========================================================================== */
+.tabs-bar-wrap {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  margin: 4px -20px 0;
+  padding: 14px 0 0;
+  background: rgba(243, 237, 226, 0.92);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.tabs-list {
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 2px;
+  padding: 0 20px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.tabs-list::-webkit-scrollbar {
+  display: none;
+}
+
+.tab-btn {
+  --tab-accent: var(--tone-all);
+  appearance: none;
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  padding: 10px 6px 11px;
+  font-family: var(--font-sans);
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--ink-muted);
+  white-space: nowrap;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.tab-btn.tone-sage {
+  --tab-accent: var(--tone-sage);
+}
+
+.tab-btn.tone-terracotta {
+  --tab-accent: var(--tone-terracotta);
+}
+
+.tab-btn.tone-ochre {
+  --tab-accent: var(--tone-ochre);
+}
+
+.tab-btn.tone-slate {
+  --tab-accent: var(--tone-slate);
+}
+
+.tab-btn:hover {
+  color: var(--ink-primary);
+}
+
+.tab-btn.is-active {
+  color: var(--tab-accent);
+  font-weight: 700;
+  border-bottom-color: var(--tab-accent);
+}
+
+.tab-count {
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1;
+  padding: 3px 6px;
+  border-radius: var(--radius-pill);
+  background: rgba(42, 35, 30, 0.06);
+  color: var(--ink-muted);
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.tab-btn.is-active .tab-count {
+  background: var(--tab-accent);
+  color: #fffdf9;
+}
+
+/* ==========================================================================
+   內容主區塊與分類群組
+   ========================================================================== */
+.main-content {
+  flex: 1;
+  padding-top: 24px;
+}
+
+.category-section {
+  margin-bottom: 26px;
+  animation: fadeSlideUp 0.28s ease both;
+}
+
+.category-section:last-child {
+  margin-bottom: 0;
+}
+
+/* 分類區段標題（僅保留一次，卡片內不重複出現分類文字） */
+.section-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.section-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.section-dot.tone-sage {
+  background-color: var(--tone-sage);
+}
+
+.section-dot.tone-terracotta {
+  background-color: var(--tone-terracotta);
+}
+
+.section-dot.tone-ochre {
+  background-color: var(--tone-ochre);
+}
+
+.section-dot.tone-slate {
+  background-color: var(--tone-slate);
+}
+
+.section-title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--ink-primary);
+}
+
+.section-rule {
+  flex: 1;
+  height: 1px;
+  background: var(--border-hairline);
+}
+
+.section-meta {
+  font-size: 12px;
+  color: var(--ink-muted);
+  letter-spacing: 0.04em;
+}
+
+/* ==========================================================================
+   實體厚磅紙卡群組（左側細線圖示 × 標題 × 右側圓形 ↗ 箭頭）
+   ========================================================================== */
+.resource-group {
+  background: var(--bg-card);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-paper);
+  overflow: hidden;
+  transition: box-shadow 0.22s ease;
+}
+
+.resource-card {
+  --card-accent: var(--tone-sage);
+  --card-accent-soft: var(--tone-sage-soft);
+  --card-accent-border: var(--tone-sage-border);
+
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 17px 16px;
+  text-decoration: none;
+  color: inherit;
+  position: relative;
+  transition: background-color 0.2s ease, transform 0.14s ease;
+}
+
+.resource-card.tone-sage {
+  --card-accent: var(--tone-sage);
+  --card-accent-soft: var(--tone-sage-soft);
+  --card-accent-border: var(--tone-sage-border);
+}
+
+.resource-card.tone-terracotta {
+  --card-accent: var(--tone-terracotta);
+  --card-accent-soft: var(--tone-terracotta-soft);
+  --card-accent-border: var(--tone-terracotta-border);
+}
+
+.resource-card.tone-ochre {
+  --card-accent: var(--tone-ochre);
+  --card-accent-soft: var(--tone-ochre-soft);
+  --card-accent-border: var(--tone-ochre-border);
+}
+
+.resource-card.tone-slate {
+  --card-accent: var(--tone-slate);
+  --card-accent-soft: var(--tone-slate-soft);
+  --card-accent-border: var(--tone-slate-border);
+}
+
+.resource-card + .resource-card {
+  border-top: 1px solid var(--border-hairline);
+}
+
+.resource-card:hover {
+  background-color: var(--bg-card-hover);
+}
+
+.resource-card:active {
+  background-color: #f6f0e6;
+  transform: scale(0.99);
+}
+
+.resource-card:focus-visible {
+  outline: 2px solid var(--card-accent);
+  outline-offset: -2px;
+}
+
+/* 左側極細線條分類小圖示框 */
+.card-icon {
+  flex-shrink: 0;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background-color: var(--card-accent-soft);
+  border: 1px solid var(--card-accent-border);
+  color: var(--card-accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.22s ease, background-color 0.22s ease;
+}
+
+.card-icon svg {
+  width: 20px;
+  height: 20px;
+}
+
+.resource-card:hover .card-icon {
+  transform: translateY(-1px);
+}
+
+.card-body {
+  min-width: 0;
+  flex: 1;
+}
+
+.card-title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: 0.04em;
+  color: var(--ink-primary);
+}
+
+.card-desc {
+  margin: 5px 0 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--ink-secondary);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.card-note {
+  margin: 5px 0 0;
+  font-size: 12px;
+  color: var(--ink-muted);
+  letter-spacing: 0.03em;
+}
+
+/* 右側圓形箭頭按鈕（懸停時亮出所屬分類主題色） */
+.card-arrow {
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid var(--border-strong);
+  background: rgba(255, 253, 249, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink-secondary);
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.card-arrow svg {
+  width: 15px;
+  height: 15px;
+  transition: transform 0.2s ease;
+}
+
+.resource-card:hover .card-arrow,
+.resource-card:active .card-arrow {
+  background-color: var(--card-accent);
+  border-color: var(--card-accent);
+  color: #fffdf9;
+}
+
+.resource-card:hover .card-arrow svg {
+  transform: translate(1.5px, -1.5px);
+}
+
+/* ==========================================================================
+   空分類狀態
+   ========================================================================== */
+.empty-state {
+  background: var(--bg-card);
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-lg);
+  padding: 42px 24px;
+  text-align: center;
+  color: var(--ink-secondary);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  animation: fadeSlideUp 0.25s ease both;
+}
+
+.empty-icon {
+  width: 44px;
+  height: 44px;
+  margin: 0 auto 12px;
+  border-radius: 50%;
+  background: var(--bg-paper);
+  border: 1px solid var(--border-hairline);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--tone-sage);
+}
+
+.empty-title {
+  margin: 0 0 6px;
+  font-family: var(--font-serif);
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: var(--ink-primary);
+}
+
+.empty-desc {
+  margin: 0;
+  font-size: 13px;
+  color: var(--ink-muted);
+}
+
+/* ==========================================================================
+   頁碼分頁控制列（超過單頁上限時自動出現）
+   ========================================================================== */
+.pagination {
+  margin-top: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.pagination[hidden] {
+  display: none;
+}
+
+.page-btn {
+  appearance: none;
+  min-width: 36px;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-hairline);
+  background: var(--bg-card);
+  color: var(--ink-secondary);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--shadow-paper);
+  transition: all 0.16s ease;
+}
+
+.page-btn:hover:not(:disabled) {
+  border-color: var(--ink-primary);
+  color: var(--ink-primary);
+}
+
+.page-btn.is-current {
+  background: var(--ink-primary);
+  border-color: var(--ink-primary);
+  color: #fffdf9;
+  font-weight: 700;
+}
+
+.page-btn:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+
+/* ==========================================================================
+   書本版權頁風格頁尾
+   ========================================================================== */
+.site-footer {
+  margin-top: auto;
+  padding-top: 36px;
+  text-align: center;
+}
+
+.footer-divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 12px;
+  color: var(--tone-sage);
+  opacity: 0.72;
+}
+
+.footer-divider::before,
+.footer-divider::after {
+  content: '';
+  flex: 1;
+  max-width: 68px;
+  height: 1px;
+  background: var(--border-hairline);
+}
+
+.footer-text {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 12.5px;
+  letter-spacing: 0.18em;
+  color: var(--ink-muted);
+}
+
+@keyframes fadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* 稍大螢幕適度放大間距 */
+@media (min-width: 560px) {
+  .page-shell {
+    padding: 42px 28px 48px;
+  }
+
+  .tabs-bar-wrap {
+    margin: 4px -28px 0;
+    padding: 16px 0 0;
+  }
+
+  .tabs-list {
+    padding: 0 28px;
+  }
+
+  .site-title {
+    font-size: 33px;
+  }
+
+  .resource-card {
+    padding: 19px 20px;
+  }
+}

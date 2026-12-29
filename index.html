@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>輔導課百寶箱｜新化高中輔導室</title>
+  <meta name="description" content="新化高中輔導室互動教學資源入口，收錄生命教育、生涯規劃與心理健康課堂工具。" />
+  <meta name="theme-color" content="#f3ede2" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23f3ede2'/%3E%3Cpath d='M16 26V7M16 20c-4.5-1.2-7.5-4.2-8-8.5 4.2.6 7.2 3.6 8 8.5ZM16 15.5c4.5-1.2 7.5-4.2 8-8.5-4.2.6-7.2 3.6-8 8.5Z' fill='none' stroke='%234e6854' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+
+  <!-- Google Fonts：文青襯線與高可讀性繁中黑體 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@500;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="page-shell">
+    <!-- 刊頭頁首 -->
+    <header class="site-header">
+      <div class="header-copy">
+        <p class="header-eyebrow" id="site-eyebrow">COUNSELING STUDIO</p>
+        <h1 class="site-title" id="site-title">輔導課百寶箱</h1>
+        <p class="site-subtitle" id="site-subtitle" hidden></p>
+      </div>
+
+      <!-- 細線橄欖葉徽章 -->
+      <div class="botanical-emblem" aria-hidden="true">
+        <svg viewBox="0 0 40 48" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20 43 C20 31, 20 18, 22 6" />
+          <path d="M20 34 C14 32, 10 28, 9 22 C14 23, 18 27, 20 34 Z" />
+          <path d="M20.4 26 C26.5 24, 30.5 20, 31.5 14 C26.5 15, 22.5 19, 20.4 26 Z" />
+          <path d="M20.8 20 C15 18, 12 14, 11.5 9 C16 10, 19.5 14, 20.8 20 Z" />
+          <path d="M21.4 13 C26 11.5, 29 8.5, 30 4.5 C26 5.5, 23 8.5, 21.4 13 Z" />
+          <path d="M20 38 C25 36.5, 28.5 33.5, 29.5 28.5 C25 29.5, 21.8 33, 20 38 Z" />
+        </svg>
+      </div>
+    </header>
+
+    <!-- 分類分頁導覽列 -->
+    <nav class="tabs-bar-wrap" aria-label="資源分類">
+      <div class="tabs-list" id="category-tabs" role="tablist"></div>
+    </nav>
+
+    <!-- 主要目錄內容區 -->
+    <main class="main-content" id="resource-panel" role="tabpanel" aria-live="polite">
+      <div id="resource-list"></div>
+      <nav class="pagination" id="pagination" aria-label="頁碼導覽" hidden></nav>
+    </main>
+
+    <!-- 頁尾 -->
+    <footer class="site-footer">
+      <div class="footer-divider" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 21V6" />
+          <path d="M12 14c-3.5-1-6-3.5-6.5-7 3.5.5 6 3 6.5 7Z" />
+          <path d="M12 11c3.5-1 6-3.5 6.5-7-3.5.5-6 3-6.5 7Z" />
+        </svg>
+      </div>
+      <p class="footer-text" id="site-footer">新化高中輔導室</p>
+    </footer>
+  </div>
+
+  <!-- 網頁清單設定檔 -->
+  <script src="pages.js"></script>
+  <script>
+    (() => {
+      const config = window.PORTAL_CONFIG || { site: {}, categories: [], pages: [] };
+      const site = config.site || {};
+      const categories = config.categories || [];
+      const allPages = (config.pages || []).filter((item) => !item.hidden);
+      const pageSize = Number(site.pageSize) > 0 ? Number(site.pageSize) : 6;
+
+      // 同步站台文字設定
+      const eyebrowEl = document.getElementById('site-eyebrow');
+      const titleEl = document.getElementById('site-title');
+      const subtitleEl = document.getElementById('site-subtitle');
+      const footerEl = document.getElementById('site-footer');
+
+      if (site.title) {
+        titleEl.textContent = site.title;
+        document.title = site.footer ? `${site.title}｜${site.footer}` : site.title;
+      }
+      if (site.subtitle) {
+        subtitleEl.textContent = site.subtitle;
+        subtitleEl.hidden = false;
+      } else {
+        subtitleEl.hidden = true;
+      }
+      if (site.footer) footerEl.textContent = site.footer;
+      if (site.eyebrow) {
+        eyebrowEl.textContent = site.eyebrow;
+        eyebrowEl.hidden = false;
+      } else {
+        eyebrowEl.hidden = true;
+      }
+
+      const categoryMap = new Map(categories.map((cat) => [cat.id, cat]));
+      const tabsEl = document.getElementById('category-tabs');
+      const listEl = document.getElementById('resource-list');
+      const paginationEl = document.getElementById('pagination');
+
+      const state = {
+        activeTab: 'all',
+        currentPage: 1,
+      };
+
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function readHashState() {
+        const raw = window.location.hash.replace(/^#/, '');
+        const params = new URLSearchParams(raw);
+        const tab = params.get('tab');
+        const page = parseInt(params.get('page') || '1', 10);
+
+        state.activeTab = tab && (tab === 'all' || categoryMap.has(tab)) ? tab : 'all';
+        state.currentPage = Number.isFinite(page) && page >= 1 ? page : 1;
+      }
+
+      function writeHashState() {
+        const params = new URLSearchParams();
+        if (state.activeTab !== 'all') params.set('tab', state.activeTab);
+        if (state.currentPage > 1) params.set('page', String(state.currentPage));
+        const nextHash = params.toString();
+        const targetUrl = nextHash ? `#${nextHash}` : window.location.pathname + window.location.search;
+        window.history.replaceState(null, '', targetUrl);
+      }
+
+      function getFilteredPages(tabId) {
+        if (tabId === 'all') return allPages;
+        return allPages.filter((item) => item.category === tabId);
+      }
+
+      // 各分類專屬細線圖示
+      const CATEGORY_ICONS = {
+        life: `
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 20V9" />
+            <path d="M12 13.5C8.5 12.8 6 10.2 5.5 6.5C9.2 7 11.4 9.5 12 13.5Z" />
+            <path d="M12 10.5C15.2 9.8 17.5 7.4 18 4C14.5 4.5 12.5 6.8 12 10.5Z" />
+            <path d="M8 20H16" />
+          </svg>
+        `,
+        career: `
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="8.5" />
+            <polygon points="15.4 8.6 13.4 13.4 8.6 15.4 10.6 10.6 15.4 8.6" />
+          </svg>
+        `,
+        mental: `
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 19.2C12 19.2 4.8 14.8 4.8 9.4C4.8 6.9 6.7 5 9.1 5C10.5 5 11.4 5.7 12 6.7C12.6 5.7 13.5 5 14.9 5C17.3 5 19.2 6.9 19.2 9.4C19.2 14.8 12 19.2 12 19.2Z" />
+          </svg>
+        `,
+        default: `
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 4.5H15.5L18.5 7.5V19.5H6V4.5Z" />
+            <path d="M9.5 11.5H15" />
+            <path d="M9.5 15H13.5" />
+          </svg>
+        `,
+      };
+
+      function getCategoryIcon(categoryId) {
+        return CATEGORY_ICONS[categoryId] || CATEGORY_ICONS.default;
+      }
+
+      function renderTabs() {
+        const tabItems = [
+          { id: 'all', label: '全部', tone: 'all', count: allPages.length },
+          ...categories.map((cat) => ({
+            id: cat.id,
+            label: cat.label,
+            tone: cat.tone || 'sage',
+            count: allPages.filter((p) => p.category === cat.id).length,
+          })),
+        ];
+
+        tabsEl.innerHTML = tabItems
+          .map((tab) => {
+            const isActive = tab.id === state.activeTab;
+            const toneClass = tab.tone && tab.tone !== 'all' ? ` tone-${escapeHtml(tab.tone)}` : '';
+            return `
+              <button
+                type="button"
+                id="tab-${escapeHtml(tab.id)}"
+                class="tab-btn${toneClass}${isActive ? ' is-active' : ''}"
+                role="tab"
+                aria-selected="${isActive}"
+                data-tab="${escapeHtml(tab.id)}"
+              >
+                <span>${escapeHtml(tab.label)}</span>
+                <span class="tab-count">${tab.count}</span>
+              </button>
+            `;
+          })
+          .join('');
+      }
+
+      function buildCardHtml(item) {
+        const cat = categoryMap.get(item.category) || { id: 'default', label: '資源', tone: 'sage' };
+        const toneClass = `tone-${cat.tone || 'sage'}`;
+        const isExternal = /^https?:\/\//i.test(item.url || '');
+        const targetAttr = isExternal ? ' target="_blank" rel="noopener noreferrer"' : '';
+
+        return `
+          <a class="resource-card ${toneClass}" href="${escapeHtml(item.url)}"${targetAttr}>
+            <span class="card-icon" aria-hidden="true">
+              ${getCategoryIcon(cat.id)}
+            </span>
+            <div class="card-body">
+              <h3 class="card-title">${escapeHtml(item.title)}</h3>
+              ${item.description ? `<p class="card-desc">${escapeHtml(item.description)}</p>` : ''}
+              ${item.note ? `<p class="card-note">${escapeHtml(item.note)}</p>` : ''}
+            </div>
+            <span class="card-arrow" aria-hidden="true">
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M6 14L14 6" />
+                <path d="M7.5 6H14V12.5" />
+              </svg>
+            </span>
+          </a>
+        `;
+      }
+
+      function buildEmptyHtml(label) {
+        return `
+          <div class="empty-state">
+            <div class="empty-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 21V6" />
+                <path d="M12 14c-3.5-1-6-3.5-6.5-7 3.5.5 6 3 6.5 7Z" />
+                <path d="M12 11c3.5-1 6-3.5 6.5-7-3.5.5-6 3-6.5 7Z" />
+              </svg>
+            </div>
+            <p class="empty-title">「${escapeHtml(label)}」尚無內容</p>
+            <p class="empty-desc">之後上架的新網頁將會自動顯示在這個分類中。</p>
+          </div>
+        `;
+      }
+
+      function renderPagination(totalPages) {
+        if (totalPages <= 1) {
+          paginationEl.hidden = true;
+          paginationEl.innerHTML = '';
+          return;
+        }
+
+        paginationEl.hidden = false;
+        const buttons = [];
+
+        buttons.push(`
+          <button type="button" class="page-btn" data-page="${state.currentPage - 1}" ${state.currentPage <= 1 ? 'disabled' : ''}>
+            ← 上一頁
+          </button>
+        `);
+
+        for (let p = 1; p <= totalPages; p += 1) {
+          buttons.push(`
+            <button
+              type="button"
+              class="page-btn${p === state.currentPage ? ' is-current' : ''}"
+              data-page="${p}"
+              aria-current="${p === state.currentPage ? 'page' : 'false'}"
+            >
+              ${p}
+            </button>
+          `);
+        }
+
+        buttons.push(`
+          <button type="button" class="page-btn" data-page="${state.currentPage + 1}" ${state.currentPage >= totalPages ? 'disabled' : ''}>
+            下一頁 →
+          </button>
+        `);
+
+        paginationEl.innerHTML = buttons.join('');
+      }
+
+      function renderList() {
+        const filtered = getFilteredPages(state.activeTab);
+        const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+        if (state.currentPage > totalPages) state.currentPage = totalPages;
+
+        if (filtered.length === 0) {
+          const activeLabel = state.activeTab === 'all'
+            ? '全部資源'
+            : (categoryMap.get(state.activeTab)?.label || '此分類');
+          listEl.innerHTML = buildEmptyHtml(activeLabel);
+          renderPagination(1);
+          return;
+        }
+
+        const startIdx = (state.currentPage - 1) * pageSize;
+        const visibleItems = filtered.slice(startIdx, startIdx + pageSize);
+
+        if (state.activeTab === 'all') {
+          // 「全部」分頁：依分類清楚分組呈現
+          const groupedHtml = [];
+          const knownIds = new Set(categories.map((c) => c.id));
+
+          categories.forEach((cat) => {
+            const itemsInCat = visibleItems.filter((item) => item.category === cat.id);
+            if (itemsInCat.length === 0) return;
+
+            groupedHtml.push(`
+              <section class="category-section" aria-label="${escapeHtml(cat.label)}">
+                <div class="section-head">
+                  <span class="section-dot tone-${escapeHtml(cat.tone || 'sage')}" aria-hidden="true"></span>
+                  <h2 class="section-title">${escapeHtml(cat.label)}</h2>
+                  <span class="section-rule" aria-hidden="true"></span>
+                  <span class="section-meta">${itemsInCat.length} 份</span>
+                </div>
+                <div class="resource-group">
+                  ${itemsInCat.map(buildCardHtml).join('')}
+                </div>
+              </section>
+            `);
+          });
+
+          // 防呆：若有未列於 categories 的其他項目也一併顯示
+          const otherItems = visibleItems.filter((item) => !knownIds.has(item.category));
+          if (otherItems.length > 0) {
+            groupedHtml.push(`
+              <section class="category-section" aria-label="其他資源">
+                <div class="section-head">
+                  <span class="section-dot tone-slate" aria-hidden="true"></span>
+                  <h2 class="section-title">其他資源</h2>
+                  <span class="section-rule" aria-hidden="true"></span>
+                  <span class="section-meta">${otherItems.length} 份</span>
+                </div>
+                <div class="resource-group">
+                  ${otherItems.map(buildCardHtml).join('')}
+                </div>
+              </section>
+            `);
+          }
+
+          listEl.innerHTML = groupedHtml.join('');
+        } else {
+          // 單一分類分頁：顯示該分類標題列與資源卡片
+          const cat = categoryMap.get(state.activeTab) || { label: '資源', tone: 'sage' };
+          listEl.innerHTML = `
+            <section class="category-section" aria-label="${escapeHtml(cat.label)}">
+              <div class="section-head">
+                <span class="section-dot tone-${escapeHtml(cat.tone || 'sage')}" aria-hidden="true"></span>
+                <h2 class="section-title">${escapeHtml(cat.label)}</h2>
+                <span class="section-rule" aria-hidden="true"></span>
+                <span class="section-meta">共 ${filtered.length} 份</span>
+              </div>
+              <div class="resource-group">
+                ${visibleItems.map(buildCardHtml).join('')}
+              </div>
+            </section>
+          `;
+        }
+
+        renderPagination(totalPages);
+      }
+
+      function renderAll() {
+        renderTabs();
+        renderList();
+        writeHashState();
+      }
+
+      tabsEl.addEventListener('click', (event) => {
+        const btn = event.target.closest('.tab-btn');
+        if (!btn) return;
+        const nextTab = btn.dataset.tab;
+        if (!nextTab || nextTab === state.activeTab) return;
+        state.activeTab = nextTab;
+        state.currentPage = 1;
+        renderAll();
+      });
+
+      paginationEl.addEventListener('click', (event) => {
+        const btn = event.target.closest('.page-btn');
+        if (!btn || btn.disabled) return;
+        const nextPage = parseInt(btn.dataset.page || '1', 10);
+        if (!Number.isFinite(nextPage) || nextPage === state.currentPage) return;
+        state.currentPage = nextPage;
+        renderList();
+        writeHashState();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+
+      window.addEventListener('hashchange', () => {
+        readHashState();
+        renderTabs();
+        renderList();
+      });
+
+      readHashState();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
