@@ -237,12 +237,12 @@
       text-align: center;
     }
 
-    /* 5. 主要內容區：<請輸入你想對他說的話> (x=64, y=268, w=603, h=374) */
+    /* 5. 主要內容區：<請輸入你想對他說的話> (參考紅框尺寸：x=61, y=268, w=612, h=508) */
     #box-message {
-      left: 8.76%;
+      left: 8.35%;
       top: 26.17%;
-      width: 82.49%;
-      height: 36.52%;
+      width: 83.76%;
+      height: 49.60%;
     }
 
     /* 6. 我想送 <歌手> － (底線 x=338..472, y=855) */
@@ -311,6 +311,21 @@
       line-height: 1.55;
       text-align: left;
       overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(78, 104, 84, 0.28) transparent;
+    }
+
+    .box-textarea::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    .box-textarea::-webkit-scrollbar-thumb {
+      background: rgba(78, 104, 84, 0.28);
+      border-radius: 999px;
+    }
+
+    .box-textarea::-webkit-scrollbar-track {
+      background: transparent;
     }
 
     .box-container.align-left {
@@ -959,7 +974,7 @@
       drawBoxText(
         ctx,
         fields.message.value,
-        { x: 128, y: 536, w: 1206, h: 748 },
+        { x: 122, y: 536, w: 1225, h: 1016 },
         { baseFontSize: baseBoxFontSize, fontWeight: 400, color: '#231c18', align: boxAlign, paddingX: 28, paddingY: 20, lineHeightRatio: 1.54 }
       );
 
